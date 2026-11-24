@@ -1,7 +1,7 @@
 use std::ops::Deref;
 
 use mlua::{AnyUserData, BorrowedBytes, IntoLua, Lua, MetaMethod, UserData, UserDataMethods, UserDataRef, Value};
-use paste::paste;
+use pastey::paste;
 use yazi_binding::runtime;
 use yazi_shared::scope::ScopeLike;
 

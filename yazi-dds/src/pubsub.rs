@@ -14,7 +14,7 @@ pub(crate) static REMOTE: RwLock<Subscriptions> = RwLock::new(Subscriptions::new
 
 macro_rules! pub_after {
 	(&impl $name:ident $(<$lt:lifetime>)? ($($param:ident: $param_ty:ty),*), ($($borrowed:expr),*), ($($owned:expr),*), $static:literal) => {
-		paste::paste! {
+		pastey::paste! {
 			pub fn [<pub_after_ $name>]$(<$lt>)?($($param: $param_ty),*) -> Result<()> {
 				use crate::ember::[<Ember $name:camel>] as B;
 

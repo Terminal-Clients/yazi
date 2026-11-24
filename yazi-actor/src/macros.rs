@@ -36,7 +36,7 @@ macro_rules! act {
 		$crate::act!($layer:$name, $cx, <<$crate::act!($layer:$name) as $crate::Actor>::Form as Default>::default())
 	};
 	($layer:ident : $name:ident) => {
-		$crate::paste::paste! { $crate::$layer::[<$name:camel>] }
+		$crate::pastey::paste! { $crate::$layer::[<$name:camel>] }
 	};
 
 	($name:ident, $cx:expr, $action:expr) => {

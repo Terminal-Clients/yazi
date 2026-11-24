@@ -37,7 +37,7 @@ macro_rules! impl_into_integer {
 				type Error = anyhow::Error;
 
 				fn try_from(value: $a) -> Result<Self, Self::Error> {
-					paste::paste! {
+					pastey::paste! {
 						Ok(match ref_or_owned!($kind, value) {
 							$t::Integer(i) => <$b>::try_from(*i)?,
 							$t::Number(n) => <$b>::try_from($crate::data::macros::float_to_i64(*n)?)?,
@@ -63,7 +63,7 @@ macro_rules! impl_into_number {
 				type Error = anyhow::Error;
 
 				fn try_from(value: $a) -> Result<Self, Self::Error> {
-					paste::paste! {
+					pastey::paste! {
 						Ok(match ref_or_owned!($kind, value) {
 							$t::Integer(i) if *i == *i as $b as i64 => *i as $b,
 							$t::Number(n) if f64::from(*n) == f64::from(*n) as $b as f64 => f64::from(*n) as $b,

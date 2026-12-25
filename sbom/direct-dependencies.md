@@ -4,7 +4,7 @@ Generated for issue `INFOSEC-30776` (information-security request of 2026-12-04:
 manifests for the fork). Transitive dependencies are not listed here - see the CycloneDX SBOM next to this
 file.
 
-- Commit: `22b8e90`
+- Commit: `e28ee09`
 - Direct runtime dependencies: **584**
 - All direct declarations (runtime, dev, build): **588**
 

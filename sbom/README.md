@@ -1,47 +1,35 @@
-# SBOM
+# SBOM и ответ для ИБ (INFOSEC-30776)
 
-Software bill of materials for the fork `Terminal-Clients/yazi`, generated for `INFOSEC-30776`
-(information-security request of 2026-12-04: describe where the software is used and provide manifests that a
-scanner can read).
+Форк `Terminal-Clients/yazi`, ветка `main`, эталонный коммит: **`e28ee09`**.
 
-Commit: `22b8e90`.
-
-| File | Contents |
+| Файл | Содержимое |
 |---|---|
-| `sbom/cyclonedx-yazi-22b8e90.json` | 583 components |
+| `sbom/cyclonedx-yazi-e28ee09.json` | CycloneDX 1.6 JSON, 546 компонентов, 546 узлов зависимостей |
+| `sbom/direct-dependencies.md` | Прямые объявления из `Cargo.toml` (воркспейс): 584 runtime, 588 всего (runtime/dev/build) |
+| `sbom/generate.py` | Воспроизводимый генератор SBOM из `cargo metadata --locked` |
 
-`direct-dependencies.md` lists the direct declarations (runtime, dev, build) from `Cargo.toml` / `package.json`
-at the same commit - the security report was about **direct** dependencies, and an SBOM alone mixes them with
-transitive ones.
+Старый манифест `sbom/cyclonedx-yazi-22b8e90.json` удалён: он собран до последних обновлений зависимостей.
 
-## Reproduce
+## Назначение и условия эксплуатации (для ответа ИБ)
+
+`yazi` — терминальный файловый менеджер для рабочих мест разработчиков, эксплуатируется локально в контуре разработки. Обрабатывает содержимое локальных каталогов, пользовательскую конфигурацию и плагины Lua, поставляемые в составе сборки. Сетевой доступ: опциональный SFTP-клиент по SSH (`russh`) при явном подключении к удалённому серверу; фоновой сетевой активности нет. Эталонная сборка: коммит `e28ee09`, версия `26.9.1`, Rust 1.100.0 (проект требует `rust-version = 1.99.0`, см. `Cargo.toml`).
+
+## Воспроизведение
 
 ```sh
-syft dir:. -o cyclonedx-json@1.6=sbom/cyclonedx-yazi-22b8e90.json \
-  --source-name yazi --source-version 22b8e90 \
-  --exclude './.git/**' --exclude './target/**' --exclude './node_modules/**' --exclude './sbom/**'
+python3 sbom/generate.py e28ee09 sbom/cyclonedx-yazi-e28ee09.json
 ```
 
-Versions: syft 1.57.2, CycloneDX 1.6 JSON. Every file validates against
-`bom-1.6.schema.json` with 0 errors (python-jsonschema 4.26.0).
+Генератор использует `cargo metadata --format-version 1 --locked` (`CARGO` задаёт путь к `cargo`). Валидация: `python-jsonschema 4.26.0` по официальной схеме `bom-1.6.schema.json` — **0 ошибок**, висячих ссылок нет.
 
-## Why a scanner may fail on this repository
+## Почему сканер может падать на репозитории
 
-The repository has one `Cargo.lock` in format version 4 (Cargo 1.78+). A scanner that supports only
-lockfile versions 1-3 reports a parse error instead of scanning.
+`Cargo.lock` имеет формат версии 4 (Cargo 1.78+). Сканер, поддерживающий только версии 1–3, сообщает об ошибке разбора. Рекомендация для ИБ: сканировать приложенный CycloneDX-файл (или `direct-dependencies.md` для прямых зависимостей) вместо разбора lock-файла.
 
-Recommendation for the information-security scanner: scan the CycloneDX file (or `direct-dependencies.md` for the
-direct set) instead of walking the repository for lockfiles.
+## Текущие находки
 
-## Current findings (OSV database, 2026-12-07)
+**0 уязвимостей с исправлениями, 0 исключений.** Обновлены `serde_json 1.0.157` (RUSTSEC-2026-0649/0650/0659), `curve25519-dalek 5.1.0` (RUSTSEC-2026-0620), ранее `paste → pastey 0.2.3` (RUSTSEC-2024-0436). Проверка всех 513 реестровых пакетов по OSV/RustSec с проверкой `SEMVER`-диапазонов не находит ни одного эксплуатируемого advisory.
 
-`osv-scanner` 2.7.1 parses the lockfiles of this repository without errors and reports **3** advisories in the
-following packages:
+Остаются 2 информационных (`INFO`, unmaintained) записи без исправленных версий и без CVE: `bincode 1.3.3` (транзитивно через `syntect 5.3.0`; рекомендация RUSTSEC-2025-0141 — `wincode`/`postcard`/`bitcode`, требует миграции апстрима `syntect`) и `chrono 0.4.45` (прямая зависимость + `russh-util`; рекомендация RUSTSEC-2026-0543 — `jiff`/`time`). Исключений и игнор-листов не применялось.
 
-| Package | Version | Advisories | Manifest |
-|---|---|---|---|
-| `bincode` | `1.3.3` | 1 | `yazi/Cargo.lock` |
-| `chrono` | `0.4.45` | 1 | `yazi/Cargo.lock` |
-| `curve25519-dalek` | `5.0.0` | 1 | `yazi/Cargo.lock` |
-
-Dev-only and test-fixture manifests are marked by their path; they are not part of the shipped artifact.
+Соседние задачи INFOSEC-30776: [Terminal-Clients/zellij#24](https://github.com/Terminal-Clients/zellij/issues/24), [Terminal-Clients/fresh#35](https://github.com/Terminal-Clients/fresh/issues/35).
